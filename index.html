@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano de Estudos CCA-F</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  header .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #cc785c, #e8956d);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-bottom: 8px;
+  }
+  header p {
+    color: #94a3b8;
+    font-size: 14px;
+  }
+
+  .progress-bar-wrap {
+    background: #1e2433;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    border: 1px solid #2d3748;
+  }
+  .progress-bar-wrap h3 { font-size: 13px; color: #94a3b8; margin-bottom: 10px; letter-spacing: 0.5px; }
+  .bar-bg { background: #2d3748; border-radius: 99px; height: 10px; overflow: hidden; }
+  .bar-fill {
+    background: linear-gradient(90deg, #cc785c, #e8956d);
+    height: 100%;
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.6s ease;
+  }
+  .progress-text { margin-top: 8px; font-size: 12px; color: #64748b; text-align: right; }
+
+  .domain-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .tab {
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.2s;
+    background: #1e2433;
+    color: #94a3b8;
+  }
+  .tab.active { background: #cc785c22; border-color: #cc785c; color: #e8956d; }
+  .tab:hover:not(.active) { border-color: #4a5568; color: #cbd5e0; }
+
+  .week-card {
+    background: #1e2433;
+    border: 1px solid #2d3748;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .week-card:hover { border-color: #4a5568; }
+  .week-card.done { border-color: #2d6a4f44; }
+
+  .week-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .week-left { display: flex; align-items: center; gap: 14px; }
+  .week-num {
+    background: #cc785c22;
+    color: #e8956d;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  .week-title { font-size: 15px; font-weight: 700; color: #f1f5f9; }
+  .week-subtitle { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .week-right { display: flex; align-items: center; gap: 12px; }
+  .domain-pill {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 5px;
+    letter-spacing: 0.3px;
+  }
+  .chevron { font-size: 14px; color: #64748b; transition: transform 0.2s; }
+  .week-card.open .chevron { transform: rotate(180deg); }
+
+  .week-body { display: none; padding: 0 20px 20px; }
+  .week-card.open .week-body { display: block; }
+
+  .resource-list { list-style: none; }
+  .resource-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #2d374866;
+  }
+  .resource-item:last-child { border-bottom: none; }
+  .check-btn {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border-radius: 5px;
+    border: 1.5px solid #4a5568;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .check-btn.checked { background: #2d6a4f; border-color: #2d6a4f; color: white; }
+  .resource-content { flex: 1; }
+  .resource-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 3px;
+  }
+  .resource-desc { font-size: 12px; color: #64748b; line-height: 1.5; margin-bottom: 6px; }
+  .resource-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: opacity 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .link-btn:hover { opacity: 0.8; }
+  .link-skilljar { background: #cc785c22; color: #e8956d; border: 1px solid #cc785c44; }
+  .link-docs { background: #3b82f622; color: #60a5fa; border: 1px solid #3b82f644; }
+  .link-github { background: #8b5cf622; color: #a78bfa; border: 1px solid #8b5cf644; }
+  .link-practice { background: #059f7022; color: #34d399; border: 1px solid #059f7044; }
+  .link-register { background: #f59e0b22; color: #fbbf24; border: 1px solid #f59e0b44; }
+
+  .tip-box {
+    background: #0f2333;
+    border: 1px solid #1e4060;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: #7dd3fc;
+    line-height: 1.6;
+  }
+  .tip-box strong { color: #38bdf8; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .domain-card {
+    background: #1e2433;
+    border: 1px solid #2d3748;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .domain-pct { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .domain-name { font-size: 10px; color: #64748b; line-height: 1.4; font-weight: 600; }
+
+  @media (max-width: 600px) {
+    .summary-grid { grid-template-columns: repeat(3, 1fr); }
+    .domain-tabs { gap: 6px; }
+    .week-title { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">Plano de Estudos Oficial</div>
+    <h1>Claude Certified Architect – Foundations</h1>
+    <p>8 semanas · Cursos gratuitos · Todos os 5 domínios do exame CCA-F</p>
+  </header>
+
+  <!-- Progresso -->
+  <div class="progress-bar-wrap">
+    <h3>SEU PROGRESSO</h3>
+    <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+    <div class="progress-text" id="progressText">0 de 28 itens concluídos</div>
+  </div>
+
+  <!-- Domínios do exame -->
+  <div class="summary-grid">
+    <div class="domain-card"><div class="domain-pct" style="color:#e8956d">27%</div><div class="domain-name">Agentic Architecture & Orchestration</div></div>
+    <div class="domain-card"><div class="domain-pct" style="color:#60a5fa">20%</div><div class="domain-name">Claude Code Config & Workflows</div></div>
+    <div class="domain-card"><div class="domain-pct" style="color:#a78bfa">20%</div><div class="domain-name">Prompt Engineering & Structured Output</div></div>
+    <div class="domain-card"><div class="domain-pct" style="color:#34d399">18%</div><div class="domain-name">Tool Design & MCP Integration</div></div>
+    <div class="domain-card"><div class="domain-pct" style="color:#fbbf24">15%</div><div class="domain-name">Context Management</div></div>
+  </div>
+
+  <!-- Semanas -->
+  <div id="weeks"></div>
+
+</div>
+
+<script>
+const weeks = [
+  {
+    num: "SEMANA 1",
+    title: "Fundamentos & Primeira API Call",
+    subtitle: "Domínios 4 e 5 — Base para tudo",
+    domain: { label: "Fundamentos", color: "#e8956d" },
+    resources: [
+      {
+        name: "Claude 101",
+        desc: "Funcionalidades principais, fluxos de trabalho práticos e boas práticas. Ponto de partida obrigatório.",
+        links: [
+          { label: "🎓 Skilljar – Claude 101", url: "https://anthropic.skilljar.com/claude-101", cls: "link-skilljar" }
+        ]
+      },
+      {
+        name: "Quickstart: Primeira API Call",
+        desc: "Configure o ambiente, instale o SDK e faça sua primeira requisição ao Claude.",
+        links: [
+          { label: "📖 Docs – Get Started", url: "https://docs.anthropic.com/en/docs/get-started", cls: "link-docs" }
+        ]
+      },
+      {
+        name: "Intro ao Claude (Docs)",
+        desc: "Visão geral dos modelos, capacidades e como escolher o modelo certo.",
+        links: [
+          { label: "📖 Docs – Intro to Claude", url: "https://docs.anthropic.com/en/docs/intro-to-claude", cls: "link-docs" }
+        ]
+      },
+      {
+        name: "Prompt Engineering Overview",
+        desc: "Guia oficial de boas práticas: clareza, exemplos multi-shot, chain-of-thought, XML tags.",
+        links: [
+          { label: "📖 Docs – Prompt Engineering", url: "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview", cls: "link-docs" }
+        ]
+      }
+    ],
+    tip: "<strong>Ação prática:</strong> Faça sua primeira API call com o SDK Python ou JS. Crie um script que receba um texto e retorne um resumo estruturado."
+  },
+  {
+    num: "SEMANA 2",
+    title: "Claude API – Domínio Completo",
+    subtitle: "Domínios 1, 4 e 5 — O curso mais importante",
+    domain: { label: "API Core", color: "#e8956d" },
+    resources: [
+      {
+        name: "Building with the Claude API (8h)",
+        desc: "Curso flagship. Cobre autenticação, multi-turn, tool use, RAG, streaming, prompt caching e padrões agênticos.",
+        links: [
+          { label: "🎓 Skilljar – API Course", url: "https://anthropic.skilljar.com/claude-with-the-anthropic-api", cls: "link-skilljar" },
+          { label: "🎓 Coursera (alternativa)", url: "https://www.coursera.org/learn/building-with-the-claude-api", cls: "link-skilljar" }
+        ]
+      },
+      {
+        name: "Tool Use – Documentação",
+        desc: "Como o loop agêntico funciona, como definir ferramentas, parallel tool use e strict tool use.",
+        links: [
+          { label: "📖 Docs – Tool Use", url: "https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview", cls: "link-docs" }
+        ]
+      },
+      {
+        name: "Structured Outputs",
+        desc: "JSON schemas, extração estruturada e padrões de saída confiáveis para produção.",
+        links: [
+          { label: "📖 Docs – Structured Output", url: "https://docs.anthropic.com/en/docs/build-with-claude/structured-outputs", cls: "link-docs" }
+        ]
+      }
+    ],
+    tip: "<strong>Ação prática:</strong> Construa um agente simples com pelo menos 2 ferramentas (ex: busca web + calculadora). Teste com cenários de erro e implemente fallback."
+  },
+  {
+    num: "SEMANA 3",
+    title: "Claude Code – Configuração & Workflows",
+    subtitle: "Domínio 3 — 20% do exame",
+    domain: { label: "Claude Code", color: "#60a5fa" },
+    resources: [
+      {
+        name: "Claude Code 101",
+        desc: "Introdução ao agente de codificação. Fluxo Explore → Plan → Code → Commit.",
+        links: [
+          { label: "🎓 Skilljar – Claude Code 101", url: "https://anthropic.skilljar.com/claude-code-101", cls: "link-skilljar" }
+        ]
+      },
+      {
+        name: "Claude Code in Action",
+        desc: "Workflows práticos, CLAUDE.md, hooks, slash commands e integração CI/CD.",
+        links: [
+          { label: "🎓 Skilljar – Code in Action", url: "https://anthropic.skilljar.com/claude-code-in-action", cls: "link-skilljar" },
+          { label: "🎓 Coursera (alternativa)", url: "https://www.coursera.org/learn/claude-code-in-action", cls: "link-skilljar" }
+        ]
+      },
+      {
+        name: "Claude Code – Docs Oficiais",
+        desc: "Referência completa: CLAUDE.md, plan mode, permissões, hooks e agentic workflows.",
+        links: [
+          { label: "📖 Docs – Claude Code", url: "https://docs.anthropic.com/en/docs/claude-code/overview", cls: "link-docs" }
+        ]
+      }
+    ],
+    tip: "<strong>Ação prática:</strong> Configure um arquivo CLAUDE.md em um projeto real. Escreva pelo menos um slash command personalizado e teste com plan mode."
+  },
+  {
+    num: "SEMANA 4",
+    title: "Agent Skills & Subagentes",
+    subtitle: "Domínio 1 — Padrões de orquestração",
+    domain: { label: "Agentes", color: "#e8956d" },
+    resources: [
+      {
+        name: "Introduction to Agent Skills",
+        desc: "Como criar, configurar e compartilhar Skills reutilizáveis no Claude Code. SKILL.md, triggers e progressive disclosure.",
+        links: [
+          { label: "🎓 Skilljar – Agent Skills", url: "https://anthropic.skilljar.com/introduction-to-agent-skills", cls: "link-skilljar" }
+        ]
+      },
+      {
+        name: "Introduction to Subagents",
+        desc: "Delegação de tarefas para sub-agentes isolados, gerenciamento de contexto e tratamento de falhas.",
+        links: [
+          { label: "🎓 Skilljar – Subagents", url: "https://anthropic.skilljar.com/introduction-to-subagents", cls: "link-skilljar" }
+        ]
+      },
+      {
+        name: "Agentic Patterns – Docs",
+        desc: "Padrões arquiteturais: chaining, routing, paralelização e orquestração hub-and-spoke.",
+        links: [
+          { label: "📖 Docs – Agentic Patterns", url: "https://docs.anthropic.com/en/docs/agents-and-tools/agent-patterns", cls: "link-docs" }
+        ]
+      }
+    ],
+    tip: "<strong>Ação prática:</strong> Implemente um sistema com orquestrador + 2 subagentes especializados. Teste o que acontece quando um subagente falha."
+  },
+  {
+    num: "SEMANA 5",
+    title: "Model Context Protocol (MCP)",
+    subtitle: "Domínio 2 — 18% do exame",
+    domain: { label: "MCP", color: "#34d399" },
+    resources: [
+      {
+        name: "Intro to Model Context Protocol",
+        desc: "Arquitetura MCP (host, client, server), JSON-RPC, os 3 primitivos: tools, resources e prompts.",
+        links: [
+          { label: "🎓 Skilljar – Intro MCP", url: "https://anthropic.skilljar.com/introduction-to-model-context-protocol", cls: "link-skilljar" }
+        ]
+      },
+      {
+        name: "MCP: Advanced Topics",
+        desc: "Sampling, notifications, file system access, mecanismos de transporte e produção de servidores MCP.",
+        links: [
+          { label: "🎓 Skilljar – MCP Advanced", url: "https://anthropic.skilljar.com/model-context-protocol-advanced-topics", cls: "link-skilljar" }
+        ]
+      },
+      {
+        name: "MCP no Claude Code – Docs",
+        desc: "Como conectar servidores MCP ao Claude Code, segurança e Directory da Anthropic.",
+        links: [
+          { label: "📖 Docs – MCP + Claude Code", url: "https://docs.anthropic.com/en/docs/claude-code/mcp", cls: "link-docs" },
+          { label: "📖 Docs – MCP Connector API", url: "https://docs.anthropic.com/en/docs/agents-and-tools/mcp-connector", cls: "link-docs" }
+        ]
+      }
+    ],
+    tip: "<strong>Ação prática:</strong> Construa um servidor MCP simples em Python com pelo menos 1 tool, 1 resource e 1 prompt. Conecte ao Claude Code e teste."
+  },
+  {
+    num: "SEMANA 6",
+    title: "Context Management & Casos Avançados",
+    subtitle: "Domínio 5 — Gerenciamento em produção",
+    domain: { label: "Context", color: "#fbbf24" },
+    resources: [
+      {
+        name: "Context Windows & Prompt Caching",
+        desc: "Gerenciamento de janela de contexto, compaction, prompt caching e contagem de tokens.",
+        links: [
+          { label: "📖 Docs – Context Windows", url: "https://docs.anthropic.com/en/docs/build-with-claude/context-windows", cls: "link-docs" },
+          { label: "📖 Docs – Prompt Caching", url: "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching", cls: "link-docs" }
+        ]
+      },
+      {
+        name: "Extended Thinking",
+        desc: "Como usar extended thinking para raciocínio profundo e quando aplicar em produção.",
+        links: [
+          { label: "📖 Docs – Extended Thinking", url: "https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking", cls: "link-docs" }
+        ]
+      },
+      {
+        name: "Multi-instance Review & RAG",
+        desc: "Arquiteturas de revisão independente, multi-pass review, RAG e retrieval com embeddings.",
+        links: [
+          { label: "📖 Docs – Build with Claude", url: "https://docs.anthropic.com/en/docs/build-with-claude/overview", cls: "link-docs" },
+          { label: "🔗 Cookbook (exemplos RAG)", url: "https://github.com/anthropics/anthropic-cookbook", cls: "link-github" }
+        ]
+      }
+    ],
+    tip: "<strong>Ação prática:</strong> Implemente prompt caching em uma conversa multi-turn longa. Meça a redução de tokens e latência."
+  },
+  {
+    num: "SEMANA 7",
+    title: "Revisão Geral & Questões de Prática",
+    subtitle: "Todos os 5 domínios — Simulado",
+    domain: { label: "Revisão", color: "#a78bfa" },
+    resources: [
+      {
+        name: "Anthropic Cookbook – Exemplos de Código",
+        desc: "Repositório oficial com notebooks práticos cobrindo todos os padrões do exame.",
+        links: [
+          { label: "🐙 GitHub – Cookbook", url: "https://github.com/anthropics/anthropic-cookbook", cls: "link-github" }
+        ]
+      },
+      {
+        name: "Questões de Prática Gratuitas – CertSafari",
+        desc: "638 questões estilo exame, agrupadas por domínio, com explicações detalhadas.",
+        links: [
+          { label: "✅ Prática – CertSafari", url: "https://www.certsafari.com/anthropic/claude-certified-architect", cls: "link-practice" }
+        ]
+      },
+      {
+        name: "Guia Completo – Série 8 artigos",
+        desc: "Guia detalhado de preparação cobrindo cada domínio com cenários reais de arquitetura.",
+        links: [
+          { label: "📄 Towards AI – Guia CCA", url: "https://pub.towardsai.net/claude-certified-architect-the-complete-guide-to-passing-the-cca-foundations-exam-9665ce7342a8", cls: "link-docs" }
+        ]
+      },
+      {
+        name: "Questões de Prática – OpenExamPrep",
+        desc: "114 questões de prática com cenários e mock exam completo.",
+        links: [
+          { label: "✅ Prática – OpenExamPrep", url: "https://open-exam-prep.com/blog/cca-f-claude-certified-architect-foundations-guide-2026", cls: "link-practice" }
+        ]
+      }
+    ],
+    tip: "<strong>Meta da semana:</strong> Complete pelo menos 2 simulados completos (60 questões / 120 min). Identifique os domínios mais fracos e revise."
+  },
+  {
+    num: "SEMANA 8",
+    title: "Registro & Prova",
+    subtitle: "Acesso via Claude Partner Network",
+    domain: { label: "Exame", color: "#fbbf24" },
+    resources: [
+      {
+        name: "Ingressar na Claude Partner Network",
+        desc: "Gratuito para qualquer organização. Necessário para acessar o exame.",
+        links: [
+          { label: "🔗 claude.com/partners", url: "https://claude.com/partners", cls: "link-register" }
+        ]
+      },
+      {
+        name: "Registro para o Exame",
+        desc: "Acesse o portal Skilljar da Anthropic para solicitar acesso ao exame CCA Foundations.",
+        links: [
+          { label: "📝 Portal de Registro", url: "https://anthropic.skilljar.com/claude-certified-architect-foundations-access-request", cls: "link-register" }
+        ]
+      },
+      {
+        name: "Anthropic Academy – Catálogo Completo",
+        desc: "Todos os cursos oficiais em um só lugar. Certifique-se que completou os principais.",
+        links: [
+          { label: "🎓 anthropic.skilljar.com", url: "https://anthropic.skilljar.com", cls: "link-skilljar" }
+        ]
+      }
+    ],
+    tip: "<strong>Formato do exame:</strong> 60 questões de múltipla escolha · 120 minutos · Proctored online · Questões baseadas em cenários arquiteturais reais — sem decoreba."
+  }
+];
+
+const STORAGE_KEY = 'ccaf_progress_v1';
+const totalItems = weeks.reduce((acc, w) => acc + w.resources.length, 0);
+
+// Carrega progresso salvo ou inicia vazio
+let checked = {};
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) checked = JSON.parse(saved);
+} catch(e) {}
+
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch(e) {}
+}
+
+function updateProgress() {
+  const done = Object.values(checked).filter(Boolean).length;
+  const pct = Math.round((done / totalItems) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${done} de ${totalItems} itens concluídos — ${pct}%`;
+}
+
+function render() {
+  const container = document.getElementById('weeks');
+  weeks.forEach((week, wi) => {
+    const card = document.createElement('div');
+    card.className = 'week-card';
+    card.id = `week-${wi}`;
+
+    const resourcesHTML = week.resources.map((r, ri) => {
+      const id = `${wi}-${ri}`;
+      const isChecked = checked[id];
+      const linksHTML = r.links.map(l =>
+        `<a href="${l.url}" target="_blank" rel="noopener" class="link-btn ${l.cls}">${l.label}</a>`
+      ).join('');
+      return `
+        <li class="resource-item">
+          <button class="check-btn ${isChecked ? 'checked' : ''}" onclick="toggle('${id}')" title="Marcar como concluído">${isChecked ? '✓' : ''}</button>
+          <div class="resource-content">
+            <div class="resource-name">${r.name}</div>
+            <div class="resource-desc">${r.desc}</div>
+            <div class="resource-links">${linksHTML}</div>
+          </div>
+        </li>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="week-header" onclick="toggleCard(${wi})">
+        <div class="week-left">
+          <span class="week-num">${week.num}</span>
+          <div>
+            <div class="week-title">${week.title}</div>
+            <div class="week-subtitle">${week.subtitle}</div>
+          </div>
+        </div>
+        <div class="week-right">
+          <span class="domain-pill" style="background:${week.domain.color}22;color:${week.domain.color};border:1px solid ${week.domain.color}44">${week.domain.label}</span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="week-body">
+        <ul class="resource-list">${resourcesHTML}</ul>
+        <div class="tip-box">💡 ${week.tip}</div>
+      </div>`;
+
+    container.appendChild(card);
+  });
+
+  // Abrir semana 1 por padrão
+  document.getElementById('week-0').classList.add('open');
+  updateProgress();
+}
+
+function toggleCard(wi) {
+  const card = document.getElementById(`week-${wi}`);
+  card.classList.toggle('open');
+}
+
+function toggle(id) {
+  checked[id] = !checked[id];
+  const btn = document.querySelector(`[onclick="toggle('${id}')"]`);
+  if (checked[id]) {
+    btn.classList.add('checked');
+    btn.textContent = '✓';
+  } else {
+    btn.classList.remove('checked');
+    btn.textContent = '';
+  }
+  saveProgress();
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
